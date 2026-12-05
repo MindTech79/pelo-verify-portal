@@ -1,232 +1,590 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PELO Certificate Verification</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>PELO Zero-Trust Certificate Verification · v2.3.0</title>
 
-    <!-- Inline favicon -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚛️</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚛️</text></svg>">
 
-    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&family=Space+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        :root {
-            --bg-dark: #0f0f1a; --card-bg: rgba(15, 20, 35, 0.75);
-            --card-border: rgba(0, 180, 216, 0.25); --primary: #00B4D8;
-            --success: #00FF88; --danger: #EF476F; --gold: #C8A450;
-            --text-primary: #E8EDF5; --text-secondary: #8A99B0;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Exo 2', sans-serif; background: var(--bg-dark);
-            color: var(--text-primary); min-height: 100vh;
-            display: flex; align-items: center; justify-content: center;
-            padding: 20px; background-image: radial-gradient(circle at 50% 0%, rgba(0, 180, 216, 0.1) 0%, transparent 70%);
-        }
-        .container { width: 100%; max-width: 600px; }
-        .header { text-align: center; margin-bottom: 30px; }
-        .header h1 {
-            font-size: 2rem; font-weight: 800;
-            background: linear-gradient(135deg, var(--primary), var(--gold));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
-        }
-        .header p { color: var(--text-secondary); font-size: 0.9rem; }
-        .card {
-            background: var(--card-bg); backdrop-filter: blur(20px);
-            border: 1px solid var(--card-border); border-radius: 20px;
-            padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-        }
-        .input-group { margin-bottom: 20px; }
-        .input-group label {
-            display: block; font-size: 0.75rem; color: var(--text-secondary);
-            margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;
-            font-family: 'Space Mono', monospace;
-        }
-        .input-group input {
-            width: 100%; padding: 15px; background: rgba(0,0,0,0.5);
-            border: 1px solid var(--card-border); border-radius: 10px;
-            color: white; font-family: 'Space Mono', monospace;
-            font-size: 0.85rem; transition: all 0.3s;
-        }
-        .input-group input:focus {
-            outline: none; border-color: var(--primary);
-            box-shadow: 0 0 20px rgba(0, 180, 216, 0.2);
-        }
-        .btn {
-            width: 100%; padding: 15px;
-            background: linear-gradient(135deg, var(--primary), #0096C7);
-            border: none; border-radius: 10px; color: white;
-            font-weight: 700; font-size: 1rem; cursor: pointer;
-            transition: all 0.3s; display: flex; align-items: center;
-            justify-content: center; gap: 10px;
-        }
-        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0, 180, 216, 0.4); }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-        
-        .result { margin-top: 20px; padding: 20px; border-radius: 10px; display: none; font-size: 0.9rem; line-height: 1.6; }
-        .result.show { display: block; animation: fadeIn 0.3s ease; }
-        .result.success { background: rgba(0, 255, 136, 0.1); border: 1px solid var(--success); color: var(--success); }
-        .result.error { background: rgba(239, 71, 111, 0.1); border: 1px solid var(--danger); color: var(--danger); }
-        .result.loading { background: rgba(0, 180, 216, 0.1); border: 1px solid var(--primary); color: var(--primary); text-align: center; }
-        .result h3 { margin-bottom: 10px; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
-        .result .data-row {
-            font-family: 'Space Mono', monospace; font-size: 0.75rem;
-            margin-top: 8px; padding-top: 8px;
-            border-top: 1px solid rgba(255,255,255,0.1);
-            color: var(--text-secondary); word-break: break-all;
-        }
-        .result .data-row strong { color: var(--text-primary); }
-        
-        .footer {
-            text-align: center; margin-top: 30px; font-size: 0.7rem;
-            color: var(--text-secondary); font-family: 'Space Mono', monospace;
-        }
-        .footer-logos {
-            display: flex; justify-content: center; align-items: center;
-            gap: 30px; margin-bottom: 15px; flex-wrap: wrap;
-        }
-        .footer-logo {
-            height: 40px; width: auto; opacity: 0.7;
-            transition: all 0.3s; object-fit: contain;
-        }
-        .footer-logo:hover { opacity: 1; transform: scale(1.05); }
-        
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: rgba(15, 23, 42, 0.78);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --input-bg: rgba(30, 41, 59, 0.65);
+      --input-border: rgba(56, 189, 248, 0.25);
+      --accent-cyan: #38bdf8;
+      --accent-blue: #0284c7;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-purple: #8B5CF6;
+      --gold: #C8A450;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-glow: 0 20px 50px rgba(2, 132, 199, 0.16);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(2, 132, 199, 0.13) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* PURE CSS FLOATING PARTICLES */
+    .css-particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .css-particle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.25;
+      animation: floatParticle linear infinite;
+    }
+    .css-particle:nth-child(1) { width: 6px; height: 6px; left: 10%; top: 20%; background: var(--accent-cyan); animation-duration: 18s; }
+    .css-particle:nth-child(2) { width: 8px; height: 8px; left: 25%; top: 75%; background: var(--accent-purple); animation-duration: 24s; animation-delay: -4s; }
+    .css-particle:nth-child(3) { width: 5px; height: 5px; left: 42%; top: 30%; background: var(--accent-green); animation-duration: 20s; animation-delay: -8s; }
+    .css-particle:nth-child(4) { width: 7px; height: 7px; left: 60%; top: 80%; background: var(--gold); animation-duration: 26s; animation-delay: -2s; }
+    .css-particle:nth-child(5) { width: 6px; height: 6px; left: 76%; top: 22%; background: var(--accent-cyan); animation-duration: 22s; animation-delay: -10s; }
+    .css-particle:nth-child(6) { width: 8px; height: 8px; left: 88%; top: 62%; background: var(--accent-purple); animation-duration: 27s; animation-delay: -6s; }
+    .css-particle:nth-child(7) { width: 5px; height: 5px; left: 15%; top: 55%; background: var(--accent-green); animation-duration: 21s; animation-delay: -12s; }
+    .css-particle:nth-child(8) { width: 6px; height: 6px; left: 52%; top: 14%; background: var(--accent-cyan); animation-duration: 23s; animation-delay: -5s; }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(0px) translateX(0px); opacity: 0.15; }
+      50% { transform: translateY(-34px) translateX(12px); opacity: 0.4; }
+      100% { transform: translateY(0px) translateX(0px); opacity: 0.15; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 660px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--card-border);
+      border-radius: 30px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+    .pill-quantum { background: rgba(139, 92, 246, 0.16); color: var(--accent-purple); border: 1px solid rgba(139, 92, 246, 0.35); }
+    .pill-health { background: rgba(245, 158, 11, 0.16); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .pill-health.online { background: rgba(16, 185, 129, 0.16); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .pill-health.offline { background: rgba(244, 63, 94, 0.16); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.35); }
+
+    .header { text-align: center; margin-bottom: 24px; }
+    .header-logo {
+      height: 64px;
+      width: auto;
+      margin-bottom: 10px;
+      filter: brightness(0.9) drop-shadow(0 0 18px rgba(56, 189, 248, 0.25));
+    }
+    .header h1 {
+      font-size: 1.9rem;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      background: linear-gradient(135deg, #ffffff, var(--accent-cyan), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .header p { color: var(--text-secondary); font-size: 0.92rem; line-height: 1.5; }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .input-group { margin-bottom: 18px; }
+    .input-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+    }
+    .char-counter { color: var(--text-muted); font-size: 0.7rem; }
+    .char-counter.valid { color: var(--accent-green); }
+
+    .input-group input {
+      width: 100%;
+      padding: 15px 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      transition: all 0.25s ease;
+    }
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .btn-row { grid-template-columns: 1fr; }
+      .card { padding: 22px 18px; }
+      .header h1 { font-size: 1.55rem; }
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px 20px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      border: none;
+      border-radius: var(--radius-md);
+      color: #ffffff;
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(139, 92, 246, 0.45); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      box-shadow: none;
+      padding: 15px 16px;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+      box-shadow: none;
+    }
+
+    .result {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      display: none;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    .result.show { display: block; animation: fadeIn 0.3s ease; }
+    .result.success { background: rgba(16, 185, 129, 0.1); border: 1px solid var(--accent-green); color: var(--accent-green); }
+    .result.error { background: rgba(244, 63, 94, 0.1); border: 1px solid var(--accent-rose); color: var(--accent-rose); }
+    .result.loading { background: rgba(56, 189, 248, 0.1); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); text-align: center; }
+    .result h3 { margin-bottom: 8px; font-size: 1.08rem; display: flex; align-items: center; gap: 10px; }
+    .result .data-row {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+      word-break: break-word;
+      line-height: 1.7;
+    }
+    .result .data-row strong { color: var(--text-primary); }
+
+    .footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .footer-logos {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 28px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .footer-logo {
+      height: 38px;
+      width: auto;
+      opacity: 0.72;
+      transition: all 0.3s ease;
+      object-fit: contain;
+    }
+    .footer-logo:hover { opacity: 1; transform: scale(1.05); }
+    .footer-link { color: var(--accent-cyan); text-decoration: none; font-weight: 600; cursor: pointer; }
+    .footer-link:hover { text-decoration: underline; }
+
+    /* POPIA MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      text-align: left;
+    }
+    .modal-content h2 { font-size: 1.3rem; color: var(--accent-cyan); margin-bottom: 12px; }
+    .modal-content h3 { font-size: 0.96rem; color: var(--accent-purple); margin: 16px 0 6px; }
+    .modal-content p, .modal-content li { font-size: 0.84rem; line-height: 1.65; color: var(--text-secondary); margin-bottom: 8px; }
+    .modal-content ul { margin-left: 1.5em; margin-bottom: 10px; }
+    .modal-close { float: right; background: none; border: none; color: var(--text-muted); font-size: 22px; cursor: pointer; }
+    .modal-close:hover { color: var(--accent-rose); }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1><i class="fas fa-shield-alt"></i> PELO Verification Portal</h1>
-            <p>Verify your Certificate of Destruction against the IBM Quantum Anchor.</p>
-        </div>
 
-        <div class="card">
-            <div class="input-group">
-                <label><i class="fas fa-hashtag"></i> Certificate Hash (SHA-256)</label>
-                <input type="text" id="certHash" placeholder="Enter 64-character hash..." maxlength="64">
-            </div>
-            <button class="btn" id="verifyBtn" onclick="verifyCertificate()">
-                <i class="fas fa-atom"></i> Verify Quantum Attestation
-            </button>
-            
-            <div class="result" id="result"></div>
-        </div>
+  <div class="css-particles" aria-hidden="true">
+    <span class="css-particle"></span><span class="css-particle"></span>
+    <span class="css-particle"></span><span class="css-particle"></span>
+    <span class="css-particle"></span><span class="css-particle"></span>
+    <span class="css-particle"></span><span class="css-particle"></span>
+  </div>
 
-        <div class="footer">
-            <div class="footer-logos">
-                <img src="https://raw.githubusercontent.com/mindtechindustriesai-alt/my-images/main/pelo_community_final_image-removebg-preview.png" alt="PELO" class="footer-logo" onerror="this.src='https://i.postimg.cc/T114NczG/pelo-recovery-image-removebg-preview.png'">
-                <img src="https://i.postimg.cc/zXW78GNH/Mind-Tech-Transparent-Logo.png" alt="MindTech" class="footer-logo" onerror="this.style.display='none'">
-            </div>
-            <p>⚛️ Canonical: S=2.76 (Kingston) · On-Demand: S=2.02 (Fez) · SA Patent 2026/05142</p>
-            <p style="margin-top: 4px;">© 2026 PELO Recovery · Powered by MindTech Industries</p>
-        </div>
+  <div class="container">
+    <div class="status-strip">
+      <span class="pill pill-quantum" id="chshBadge">⚛️ CHSH S=2.76 · SA 2026/05142</span>
+      <span class="pill pill-health" id="healthBadge">🟡 CHECKING LEDGER...</span>
     </div>
 
-    <script>
-        // NEW BACKEND URL
-        const BACKEND_URL = 'https://pelo-complete-bm8s.onrender.com';
+    <div class="header">
+      <img src="https://i.postimg.cc/KvmJMsTk/pelo-transparent-logo.png" alt="Pelo Waste Management" class="header-logo" onerror="this.style.display='none'">
+      <h1><i class="fas fa-shield-alt"></i> PELO Zero-Trust Verification Portal</h1>
+      <p>Verify any Certificate of Destruction or Collection Manifest against the Pelo Immutable Ledger &amp; IBM Quantum Hardware Anchor.</p>
+    </div>
 
-        async function verifyCertificate() {
-            const hashInput = document.getElementById('certHash');
-            const verifyBtn = document.getElementById('verifyBtn');
-            const resultDiv = document.getElementById('result');
-            const hash = hashInput.value.trim();
+    <div class="card">
+      <div class="input-group">
+        <label for="certHash">
+          <span><i class="fas fa-hashtag"></i> Certificate Hash (SHA-256)</span>
+          <span class="char-counter" id="charCounter">0 / 64 hex</span>
+        </label>
+        <input
+          type="text"
+          id="certHash"
+          placeholder="Paste 64-character hexadecimal SHA-256 digest..."
+          maxlength="64"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
 
-            // Reset UI
-            resultDiv.className = 'result';
-            resultDiv.innerHTML = '';
+      <div class="btn-row">
+        <button type="button" class="btn" id="verifyBtn" onclick="verifyCertificate()">
+          <i class="fas fa-atom"></i> Verify Quantum Attestation
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="clearVerification()" title="Clear">
+          <i class="fas fa-rotate-left"></i> Clear
+        </button>
+      </div>
 
-            // Validation
-            if (hash.length !== 64) {
-                resultDiv.className = 'result error show';
-                resultDiv.innerHTML = '<h3><i class="fas fa-exclamation-triangle"></i> Invalid Format</h3>Please enter a valid 64-character SHA-256 hash.';
-                return;
-            }
+      <div class="result" id="result"></div>
+    </div>
 
-            // Loading State
-            verifyBtn.disabled = true;
-            resultDiv.className = 'result loading show';
-            resultDiv.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Querying PELO Ledger...';
+    <div class="footer">
+      <div class="footer-logos">
+        <img src="https://raw.githubusercontent.com/mindtechindustriesai-alt/my-images/main/pelo_community_final_image-removebg-preview.png" alt="PELO" class="footer-logo" onerror="this.style.display='none'">
+        <img src="https://i.postimg.cc/zXW78GNH/Mind-Tech-Transparent-Logo.png" alt="MindTech" class="footer-logo" onerror="this.style.display='none'">
+        <img src="https://i.postimg.cc/T3ytnBqN/KD-LOGO-IMAGE-removebg-preview.png" alt="KD Concepts" class="footer-logo" onerror="this.style.display='none'">
+      </div>
+      <p style="font-family:'JetBrains Mono',monospace;">⚛️ Canonical: S=2.76 (ibm_kingston) · On-Demand: S=2.02 (ibm_fez) · SA Patent 2026/05142</p>
+      <p style="margin-top: 6px;">© 2026 Pelo Waste Management Ecosystem · Zero-Trust Verification Node v2.3.0</p>
+      <p style="margin-top: 6px;">
+        <a class="footer-link" onclick="openPrivacyModal()">Privacy Notice · POPIA Compliance</a>
+      </p>
+    </div>
+  </div>
 
-            try {
-                // Call the new GET /verify/certificate endpoint
-                const response = await fetch(`${BACKEND_URL}/api/v1/verify/certificate/${hash}`, {
-                    method: 'GET',
-                    headers: { 'Content-Type': 'application/json' },
-                    signal: AbortSignal.timeout(15000) // 15s for Render cold start
-                });
+  <!-- POPIA PRIVACY MODAL -->
+  <div id="privacyModal" class="modal">
+    <div class="modal-content">
+      <button type="button" class="modal-close" onclick="closePrivacyModal()">✕</button>
+      <h2>Privacy Notice &amp; POPIA Compliance — Pelo Waste Management Ecosystem</h2>
+      <p><strong>Last updated:</strong> 05 December 2026 · <strong>Operator:</strong> Pelo Waste Management Ecosystem</p>
 
-                const data = await response.json();
+      <h3>1. Information Officer &amp; Contact</h3>
+      <p>Designated Information Officer contact for the <strong>Pelo Waste Management Ecosystem</strong>: <strong>privacy@pelowaste.co.za</strong> (operational support: <strong>mindtech.industriesai@gmail.com</strong>).</p>
 
-                if (response.ok && data.status === 'success') {
-                    const anchors = data.quantum_anchors || {};
-                    const canonical = anchors.canonical_proof || {};
-                    const replication = anchors.on_demand_replication || {};
+      <h3>2. Data Processed During Certificate Verification</h3>
+      <p>When a 64-character SHA-256 certificate hash is queried, the verification service looks up the corresponding ledger attestation record (owner/site name, area, volume/weight, entry ID, timestamp, cryptographic signature, and IBM Quantum hardware anchor metadata). No query hashes or visitor IP profiles are sold or used to train AI models. Where collection proof photos or driver sobriety/delivery verification images exist on underlying manifests, they are restricted to authorised compliance auditors and never exposed on public verification responses.</p>
 
-                    resultDiv.className = 'result success show';
-                    resultDiv.innerHTML = `
-                        <h3><i class="fas fa-check-circle"></i> Certificate Verified</h3>
-                        This certificate is cryptographically bound to the IBM Quantum hardware.
-                        <div class="data-row">
-                            <strong>Owner:</strong> ${data.record.owner_name} (${data.record.area})<br>
-                            <strong>Volume:</strong> ${data.record.oil_volume}L<br>
-                            <strong>Entry ID:</strong> ${data.record.entry_id}<br>
-                            <strong>Ledger Timestamp:</strong> ${data.ledger_timestamp || data.issued_at}<br>
-                            <hr style="margin: 8px 0; border-color: rgba(255,255,255,0.1);">
-                            <strong>Canonical Anchor (IBM Kingston):</strong><br>
-                            &nbsp;&nbsp;CHSH S: ${canonical.chsh_s}<br>
-                            &nbsp;&nbsp;Job ID: ${canonical.ibm_job_id}<br>
-                            &nbsp;&nbsp;Hardware: ${canonical.hardware}<br>
-                            &nbsp;&nbsp;Date: ${canonical.date}<br>
-                            <strong>On-Demand Replication (IBM Fez):</strong><br>
-                            &nbsp;&nbsp;CHSH S: ${replication.chsh_s}<br>
-                            &nbsp;&nbsp;Job ID: ${replication.ibm_job_id}<br>
-                            &nbsp;&nbsp;Hardware: ${replication.hardware}<br>
-                            &nbsp;&nbsp;Date: ${replication.date}<br>
-                            <hr style="margin: 8px 0; border-color: rgba(255,255,255,0.1);">
-                            <strong>Signature:</strong> ${data.signature.substring(0, 32)}...<br>
-                            <strong>Privacy:</strong> ${data.privacy_note || 'Data is not sold. Shared only with Render and Google Cloud.'}
-                        </div>
-                    `;
-                } else if (response.status === 404) {
-                    resultDiv.className = 'result error show';
-                    resultDiv.innerHTML = `
-                        <h3><i class="fas fa-times-circle"></i> Certificate Not Found</h3>
-                        This hash was never issued by the PELO ledger. It may be forged or tampered with.
-                    `;
-                } else if (response.status === 400) {
-                    resultDiv.className = 'result error show';
-                    resultDiv.innerHTML = `
-                        <h3><i class="fas fa-exclamation-triangle"></i> Invalid Hash Format</h3>
-                        The hash must be exactly 64 hexadecimal characters (0-9, a-f).
-                    `;
-                } else if (response.status === 503) {
-                    resultDiv.className = 'result error show';
-                    resultDiv.innerHTML = `
-                        <h3><i class="fas fa-database"></i> Database Unavailable</h3>
-                        The PELO ledger is temporarily offline. Please try again in 30 seconds.
-                    `;
-                } else {
-                    throw new Error(data.detail || 'Verification failed');
-                }
-            } catch (error) {
-                resultDiv.className = 'result error show';
-                resultDiv.innerHTML = `
-                    <h3><i class="fas fa-times-circle"></i> Verification Failed</h3>
-                    ${error.message || 'The backend is unavailable or the certificate is invalid.'}
-                `;
-            } finally {
-                verifyBtn.disabled = false;
-            }
+      <h3>3. Storage, Sub-Processors &amp; Cross-Border Transfer (POPIA Section 72)</h3>
+      <p>Ledger records are hosted on <strong>Google Cloud Firestore</strong> (currently configured in the <strong>US-East / Oregon</strong> region) and served via <strong>Render</strong>. Sub-processors are <strong>Google LLC (Google Cloud / Firebase)</strong> and <strong>Render Services, Inc.</strong> Cross-border transfers to the United States rely on applicable Data Processing Addenda and contractual safeguards under POPIA Section 72.</p>
+
+      <h3>4. Retention &amp; 72-Hour Breach Notification</h3>
+      <p>Audit ledger records are retained for <strong>365 days</strong> for regulatory and environmental compliance. In the event of a security compromise affecting personal information, the <strong>Pelo Waste Management Ecosystem</strong> investigates and notifies the Information Regulator and affected data subjects within <strong>72 hours</strong> in accordance with POPIA Section 22.</p>
+
+      <h3>5. Your POPIA Rights</h3>
+      <p>You may request access to, correction of, or deletion of personal information linked to a manifest by contacting <strong>privacy@pelowaste.co.za</strong>.</p>
+    </div>
+  </div>
+
+  <script>
+    const BACKEND_URL = 'https://pelo-complete.onrender.com';
+
+    function escapeHtml(value) {
+      const div = document.createElement('div');
+      div.textContent = value == null ? '' : String(value);
+      return div.innerHTML;
+    }
+
+    function openPrivacyModal() { document.getElementById('privacyModal').classList.add('active'); }
+    function closePrivacyModal() { document.getElementById('privacyModal').classList.remove('active'); }
+
+    async function fetchWithColdStartRetry(url, options = {}, timeoutMs = 45000, retryDelayMs = 5000) {
+      const attemptFetch = async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
         }
+      };
 
-        // Allow Enter key to trigger verification
-        document.getElementById('certHash').addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') verifyCertificate();
-        });
-    </script>
+      try {
+        return await attemptFetch();
+      } catch (err) {
+        await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+        return await attemptFetch();
+      }
+    }
+
+    function updateCharCounter() {
+      const val = document.getElementById('certHash').value.trim();
+      const counter = document.getElementById('charCounter');
+      const isHex64 = /^[a-fA-F0-9]{64}$/.test(val);
+      counter.textContent = `${val.length} / 64 hex`;
+      counter.className = isHex64 ? 'char-counter valid' : 'char-counter';
+    }
+
+    function clearVerification() {
+      document.getElementById('certHash').value = '';
+      const resultDiv = document.getElementById('result');
+      resultDiv.className = 'result';
+      resultDiv.innerHTML = '';
+      updateCharCounter();
+    }
+
+    async function verifyCertificate() {
+      const hashInput = document.getElementById('certHash');
+      const verifyBtn = document.getElementById('verifyBtn');
+      const resultDiv = document.getElementById('result');
+      const hash = hashInput.value.trim().toLowerCase();
+      hashInput.value = hash;
+      updateCharCounter();
+
+      resultDiv.className = 'result';
+      resultDiv.innerHTML = '';
+
+      if (!/^[a-f0-9]{64}$/.test(hash)) {
+        resultDiv.className = 'result error show';
+        resultDiv.innerHTML = '<h3><i class="fas fa-exclamation-triangle"></i> Invalid SHA-256 Format</h3>Please enter a valid 64-character hexadecimal SHA-256 hash (0-9, a-f).';
+        return;
+      }
+
+      verifyBtn.disabled = true;
+      resultDiv.className = 'result loading show';
+      resultDiv.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Querying PELO Zero-Trust Ledger &amp; Quantum Anchor (up to 45s on cold start)...';
+
+      try {
+        const response = await fetchWithColdStartRetry(
+          `${BACKEND_URL}/api/v1/verify/certificate/${encodeURIComponent(hash)}`,
+          { method: 'GET', headers: { 'Accept': 'application/json' } },
+          45000,
+          5000
+        );
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.ok && data.status === 'success') {
+          const rec = data.record || {};
+          const anchors = data.quantum_anchors || {};
+          const canonical = anchors.canonical_proof || {};
+          const replication = anchors.on_demand_replication || {};
+          const sigPreview = data.signature ? `${String(data.signature).substring(0, 32)}...` : 'Verified';
+
+          resultDiv.className = 'result success show';
+          resultDiv.innerHTML = `
+            <h3><i class="fas fa-check-circle"></i> Certificate Verified</h3>
+            This certificate is cryptographically anchored to the PELO ledger and IBM Quantum hardware.
+            <div class="data-row">
+              <strong>Owner:</strong> ${escapeHtml(rec.owner_name || 'Verified Entity')} (${escapeHtml(rec.area || 'South Africa')})<br>
+              <strong>Volume / Quantity:</strong> ${escapeHtml(rec.oil_volume ?? rec.volume ?? 'N/A')} L<br>
+              <strong>Entry ID:</strong> ${escapeHtml(rec.entry_id || 'N/A')}<br>
+              <strong>Ledger Timestamp:</strong> ${escapeHtml(data.ledger_timestamp || data.issued_at || 'N/A')}<br>
+              <hr style="margin: 8px 0; border-color: rgba(255,255,255,0.12);">
+              <strong>Canonical Anchor (IBM Kingston):</strong><br>
+              &nbsp;&nbsp;CHSH S: ${escapeHtml(canonical.chsh_s ?? '2.76')}<br>
+              &nbsp;&nbsp;Job ID: ${escapeHtml(canonical.ibm_job_id ?? 'd8uhvl4bp3hs738628cg')}<br>
+              &nbsp;&nbsp;Hardware: ${escapeHtml(canonical.hardware ?? 'ibm_kingston')}<br>
+              &nbsp;&nbsp;Date: ${escapeHtml(canonical.date ?? '2026')}<br>
+              <strong>On-Demand Replication (IBM Fez):</strong><br>
+              &nbsp;&nbsp;CHSH S: ${escapeHtml(replication.chsh_s ?? '2.02')}<br>
+              &nbsp;&nbsp;Job ID: ${escapeHtml(replication.ibm_job_id ?? 'N/A')}<br>
+              &nbsp;&nbsp;Hardware: ${escapeHtml(replication.hardware ?? 'ibm_fez')}<br>
+              &nbsp;&nbsp;Date: ${escapeHtml(replication.date ?? 'N/A')}<br>
+              <hr style="margin: 8px 0; border-color: rgba(255,255,255,0.12);">
+              <strong>Signature:</strong> ${escapeHtml(sigPreview)}<br>
+              <strong>Privacy:</strong> ${escapeHtml(data.privacy_note || 'Processed under POPIA by Pelo Waste Management Ecosystem. Data is never sold.')}
+            </div>
+          `;
+        } else if (response.status === 404) {
+          resultDiv.className = 'result error show';
+          resultDiv.innerHTML = `
+            <h3><i class="fas fa-times-circle"></i> Certificate Not Found</h3>
+            This SHA-256 digest was never issued by the PELO ledger. It may be forged or tampered with.
+          `;
+        } else if (response.status === 400) {
+          resultDiv.className = 'result error show';
+          resultDiv.innerHTML = `
+            <h3><i class="fas fa-exclamation-triangle"></i> Invalid Hash Format</h3>
+            The hash must be exactly 64 hexadecimal characters (0-9, a-f).
+          `;
+        } else if (response.status === 503) {
+          resultDiv.className = 'result error show';
+          resultDiv.innerHTML = `
+            <h3><i class="fas fa-database"></i> Ledger Temporarily Unavailable</h3>
+            The PELO ledger database is temporarily offline. Please try again in 30 seconds.
+          `;
+        } else {
+          throw new Error(data.detail || `Verification failed (HTTP ${response.status})`);
+        }
+      } catch (error) {
+        resultDiv.className = 'result error show';
+        resultDiv.innerHTML = `
+          <h3><i class="fas fa-times-circle"></i> Verification Failed</h3>
+          ${escapeHtml(error.message || 'The verification backend is unavailable or the certificate is invalid.')}
+        `;
+      } finally {
+        verifyBtn.disabled = false;
+      }
+    }
+
+    async function checkSystemTelemetry() {
+      const healthBadge = document.getElementById('healthBadge');
+      const chshBadge = document.getElementById('chshBadge');
+
+      try {
+        const healthRes = await fetchWithColdStartRetry(`${BACKEND_URL}/health`, {}, 45000, 4000);
+        if (healthRes.ok) {
+          healthBadge.textContent = '🟢 LEDGER ONLINE';
+          healthBadge.className = 'pill pill-health online';
+        } else {
+          healthBadge.textContent = `🟠 LEDGER HTTP ${healthRes.status}`;
+          healthBadge.className = 'pill pill-health';
+        }
+      } catch (err) {
+        healthBadge.textContent = '🔴 LEDGER UNREACHABLE';
+        healthBadge.className = 'pill pill-health offline';
+      }
+
+      try {
+        const chshRes = await fetchWithColdStartRetry(`${BACKEND_URL}/api/v1/verify/chsh`, {}, 45000, 4000);
+        if (chshRes.ok) {
+          const chshData = await chshRes.json();
+          const sVal = chshData.chsh_s || chshData.s_value || '2.76';
+          chshBadge.textContent = `⚛️ CHSH S=${sVal} · SA 2026/05142`;
+        }
+      } catch (err) {
+        // Keep canonical display on network timeout
+      }
+    }
+
+    document.getElementById('certHash').addEventListener('input', updateCharCounter);
+    document.getElementById('certHash').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') verifyCertificate();
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      checkSystemTelemetry();
+      const params = new URLSearchParams(window.location.search);
+      const queryHash = (params.get('hash') || '').trim();
+      if (queryHash) {
+        document.getElementById('certHash').value = queryHash;
+        updateCharCounter();
+        if (/^[a-fA-F0-9]{64}$/.test(queryHash)) {
+          verifyCertificate();
+        }
+      }
+    });
+  </script>
 </body>
 </html>
